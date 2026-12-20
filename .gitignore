@@ -1,0 +1,4 @@
+emails.csv
+webhook_received.jsonl
+__pycache__/
+*.pyc

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaSkill · Свой отдел продаж или аутсорс?</title>
+<style>
+  :root {
+    --bg: #f4f5fa;
+    --card: #ffffff;
+    --ink: #191b27;
+    --muted: #6a6f85;
+    --line: #e6e8f2;
+    --accent: #4f46e5;
+    --accent-soft: #eef0ff;
+    --warm: #4f46e5;
+    --hot: #f04e6d;
+    --ok: #12a15a;
+    --ok-soft: #e6f6ee;
+    --warn: #c27a00;
+    --warn-soft: #fff4e0;
+    --bad: #d43333;
+    --bad-soft: #fdeaea;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(20, 22, 40, .05), 0 8px 24px rgba(20, 22, 40, .06);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 20px 56px; }
+
+  /* header */
+  header.hero { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
+  .hero h1 { font-size: clamp(22px, 3.4vw, 30px); line-height: 1.2; margin: 0 0 6px; letter-spacing: -.02em; }
+  .hero .sub { color: var(--muted); font-size: 14px; max-width: 560px; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+  .brand i { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
+
+  /* pills */
+  .pillbar { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 2px; box-shadow: var(--shadow); }
+  .pill { border: 0; background: transparent; color: var(--muted); padding: 8px 16px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* cards */
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(4, 1fr); margin-bottom: 16px; }
+  @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 420px) { .kpis { grid-template-columns: 1fr 1fr; gap: 10px; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+  .kpi .label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .kpi .value { font-size: clamp(20px, 3vw, 26px); font-weight: 750; letter-spacing: -.02em; }
+  .kpi .note { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .kpi .delta { font-size: 12.5px; font-weight: 600; }
+  .up { color: var(--hot); }
+  .down { color: var(--ok); }
+
+  h2 { font-size: 17px; margin: 0 0 14px; letter-spacing: -.01em; }
+  h2 .tag { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 8px; }
+
+  .two { grid-template-columns: 1.4fr 1fr; align-items: start; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  .stack { display: grid; gap: 16px; }
+
+  /* bars chart */
+  .chart { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 16px; color: var(--muted); font-size: 13px; margin-top: 8px; flex-wrap: wrap; }
+  .legend b { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+
+  /* funnel */
+  .funnel-row { display: grid; grid-template-columns: 128px 1fr 64px; gap: 10px; align-items: center; margin: 10px 0; }
+  .funnel-row .name { color: var(--muted); font-size: 13.5px; }
+  .funnel-row .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+  .track { background: #eef0f7; border-radius: 8px; height: 26px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 8px; transition: width .45s ease; }
+  .funnel-total { color: var(--muted); font-size: 13px; margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+
+  /* slider */
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .slider-head output { font-size: 24px; font-weight: 750; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
+  .status { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 12px; font-weight: 650; font-size: 13.5px; margin-top: 6px; }
+  .status.ok { background: var(--ok-soft); color: var(--ok); }
+  .status.warn { background: var(--warn-soft); color: var(--warn); }
+  .status.bad { background: var(--bad-soft); color: var(--bad); }
+  .loadbar { height: 10px; background: #eef0f7; border-radius: 999px; margin: 14px 0 4px; overflow: hidden; }
+  .loadbar > i { display: block; height: 100%; border-radius: 999px; transition: width .3s ease, background .3s ease; }
+  .small { color: var(--muted); font-size: 12.5px; }
+
+  /* staff calc */
+  .calc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .calc { grid-template-columns: 1fr; } }
+  .calc .box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .calc .box.hero-box { border-color: #cfd2ff; background: var(--accent-soft); }
+  .calc .b-label { color: var(--muted); font-size: 13px; }
+  .calc .b-value { font-size: 26px; font-weight: 780; letter-spacing: -.02em; margin: 2px 0; }
+  .calc .b-note { color: var(--muted); font-size: 12.5px; }
+  ul.tight { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+  ul.tight li { margin: 4px 0; }
+
+  /* recommendation */
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { border: 0; border-radius: 12px; padding: 13px 20px; font: inherit; font-weight: 650; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(79, 70, 229, .28); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .verdict { display: none; margin-top: 16px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 16px 18px; }
+  .verdict.open { display: block; animation: pop .25s ease; }
+  .verdict h3 { margin: 0 0 8px; font-size: 16px; }
+  .verdict p { margin: 6px 0; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  footer { color: var(--muted); font-size: 12.5px; margin-top: 28px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="brand"><i></i>NovaSkill · коммерческий отдел</div>
+      <h1>Свой отдел продаж или оставить аутсорс?</h1>
+      <div class="sub">Интерактивный отчёт по данным за июнь–август 2026: поток обращений, скорость ответа, загрузка команды и расчёт штата.</div>
+    </div>
+    <div class="pillbar" role="group" aria-label="Период">
+      <button class="pill" data-period="june" aria-pressed="false">Июнь</button>
+      <button class="pill" data-period="july" aria-pressed="false">Июль</button>
+      <button class="pill" data-period="aug" aria-pressed="true">Август</button>
+    </div>
+  </header>
+
+  <!-- KPI -->
+  <section class="grid kpis" aria-live="polite">
+    <div class="card kpi">
+      <div class="label">Тёплые контакты в день</div>
+      <div class="value" id="kpi-warm">176</div>
+      <div class="note" id="kpi-warm-note">пик запуска: до 690</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Горячие заявки в день</div>
+      <div class="value" id="kpi-hot">18</div>
+      <div class="note" id="kpi-hot-note">пик: 86 в день</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Медиана первого касания</div>
+      <div class="value">8 ч 40 мин</div>
+      <div class="note">только 6 % ответов за 15 минут</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">Вечерний поток</div>
+      <div class="value">64 %</div>
+      <div class="note">приходят с 18:30 до 22:30</div>
+    </div>
+  </section>
+
+  <div class="grid two">
+    <div class="stack">
+      <!-- chart -->
+      <section class="card">
+        <h2>Поток обращений по месяцам <span class="tag">в среднем в день</span></h2>
+        <svg class="chart" id="chart" viewBox="0 0 560 220" role="img" aria-label="Столбчатая диаграмма тёплых контактов и горячих заявок"></svg>
+        <div class="legend">
+          <span><b style="background:var(--warm)"></b>тёплые контакты</span>
+          <span><b style="background:var(--hot)"></b>горячие заявки</span>
+          <span>выбранный месяц подсвечен</span>
+        </div>
+        <div class="small" style="margin-top:8px">В дни живого запуска в среднем 420 новых контактов в день, пик – 690; пиковая нагрузка длится ~2 дня.</div>
+      </section>
+
+      <!-- funnel -->
+      <section class="card">
+        <h2>Воронка от 100 лидов</h2>
+        <div class="pillbar" style="margin-bottom:10px" role="group" aria-label="Тип лидов">
+          <button class="pill" id="fn-warm" aria-pressed="true">Тёплые контакты</button>
+          <button class="pill" id="fn-hot" aria-pressed="false">Горячие заявки</button>
+        </div>
+        <div id="funnel"></div>
+        <div class="funnel-total" id="funnel-total"></div>
+      </section>
+    </div>
+
+    <div class="stack">
+      <!-- load -->
+      <section class="card">
+        <h2>Загрузка команды</h2>
+        <div class="slider-head">
+          <span class="small">Менеджеров в смене</span>
+          <output id="mgr-out">7</output>
+        </div>
+        <input type="range" id="mgr" min="1" max="14" step="1" value="7" aria-label="Менеджеров в смене">
+        <div class="loadbar"><i id="loadfill"></i></div>
+        <div class="small" id="load-note">48 ч полезной работы в день</div>
+        <div id="status" class="status ok">Баланс</div>
+        <div class="small" style="margin-top:10px">Сейчас у подрядчика: 12 менеджеров в штате, 9,2 в смене. Даже при такой численности медиана первого касания – 8 ч 40 мин.</div>
+      </section>
+
+      <!-- staff -->
+      <section class="card">
+        <h2>Расчёт штата <span class="tag">48 ч работы в день при 7 ч на менеджера</span></h2>
+        <div class="calc">
+          <div class="box hero-box">
+            <div class="b-label">Потребность в смене</div>
+            <div class="b-value">≈ 7</div>
+            <div class="b-note">6,9 менеджера в день</div>
+          </div>
+          <div class="box">
+            <div class="b-label">Базовый штат 5/2</div>
+            <div class="b-value">10</div>
+            <div class="b-note">отдел работает 7 дней в неделю</div>
+          </div>
+          <div class="box">
+            <div class="b-label">С резервом</div>
+            <div class="b-value">12</div>
+            <div class="b-note">отпуска, болезни, пики запусков</div>
+          </div>
+        </div>
+        <ul class="tight">
+          <li>Потребность = 48 ч ÷ 7 ч = 6,9 ≈ 7 человек в смене.</li>
+          <li>Базовый штат при 5/2 = 6,9 × 7 дней ÷ 5 смен = 9,6 ≈ 10 человек.</li>
+          <li>При 6 сменах в неделю – 8 человек; резерв +20–25 % на отпуска и пики → 12.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- recommendation -->
+  <section class="card" style="margin-top:16px">
+    <div class="cta-row">
+      <button class="btn primary" id="rec-btn">Показать рекомендацию</button>
+      <span class="small">Решение по данным: поток растёт, команда уже упирается в скорость ответа.</span>
+    </div>
+    <div class="verdict" id="verdict">
+      <h3>Рекомендация: переходить на собственный отдел</h3>
+      <p>Поток вырос за 3 месяца вдвое (92 → 176 тёплых контактов в день), 64 % обращений приходят вечером, а медиана первого касания – 8 ч 40 мин: аутсорс не успевает, хотя в смене в среднем 9,2 менеджера при расчётной потребности ≈ 7.</p>
+      <p>Значит, проблема не только в числе людей – нужен контроль над процессом: быстрое первое касание, автоматика на 65 % сообщений, вечерняя смена. Свой отдел даст это напрямую.</p>
+      <p>Стартовый штат: 10 менеджеров при графике 5/2 (или 8 при 6 сменах в неделю) + резерв до 12 на отпуска и пики. Начинать лучше с 8–10 и вечерней смены, а на каждый запуск усиливать дежурство.</p>
+    </div>
+  </section>
+
+  <footer>Данные: июнь–август 2026 · условные CRM, телефония и платформа курса NovaSkill · все цифры из тестового задания</footer>
+</div>
+
+<script>
+  const months = {
+    june: { label: "Июнь", warm: 92, hot: 9 },
+    july: { label: "Июль", warm: 127, hot: 14 },
+    aug:  { label: "Август", warm: 176, hot: 18 },
+  };
+  const warmFunnel = [["Начали диалог", 64], ["Оформили заказ / внесли деньги", 18], ["Полностью оплатили за 14 дней", 7]];
+  const hotFunnel  = [["Начали диалог", 82], ["Оформили заказ / внесли деньги", 61], ["Полностью оплатили за 14 дней", 43]];
+  let currentPeriod = "aug";
+  let currentFunnel = "warm";
+
+  // ---------- KPI ----------
+  function renderKPI() {
+    const m = months[currentPeriod];
+    document.getElementById("kpi-warm").textContent = m.warm;
+    document.getElementById("kpi-hot").textContent = m.hot;
+    const ratio = (m.warm / m.hot).toFixed(1).replace(".", ",");
+    document.getElementById("kpi-hot-note").textContent = `пик: 86 в день · 1 горячая ≈ ${ratio} тёплых`;
+    document.querySelectorAll(".pill[data-period]").forEach(b => b.setAttribute("aria-pressed", b.dataset.period === currentPeriod));
+    drawChart();
+  }
+
+  // ---------- chart ----------
+  function drawChart() {
+    const svg = document.getElementById("chart");
+    const keys = Object.keys(months);
+    const maxV = Math.max(...keys.map(k => months[k].warm)) * 1.15;
+    const W = 560, H = 220, padL = 8, padB = 30, padT = 10;
+    const slot = (W - padL * 2) / keys.length;
+    const bw = slot * 0.24;
+    const y = v => H - padB - (v / maxV) * (H - padB - padT);
+    let s = "";
+    keys.forEach((k, i) => {
+      const m = months[k];
+      const x0 = padL + i * slot + slot / 2;
+      const active = k === currentPeriod;
+      const op = active ? 1 : 0.35;
+      // warm
+      s += `<rect x="${x0 - bw - 4}" y="${y(m.warm)}" width="${bw}" height="${H - padB - y(m.warm)}" rx="6" fill="#4f46e5" opacity="${op}"></rect>`;
+      s += `<text x="${x0 - bw / 2 - 4}" y="${y(m.warm) - 7}" font-size="12" font-weight="700" fill="#4f46e5" text-anchor="middle" opacity="${op}">${m.warm}</text>`;
+      // hot
+      s += `<rect x="${x0 + 4}" y="${y(m.hot)}" width="${bw}" height="${H - padB - y(m.hot)}" rx="6" fill="#f04e6d" opacity="${op}"></rect>`;
+      s += `<text x="${x0 + bw / 2 + 4}" y="${y(m.hot) - 7}" font-size="12" font-weight="700" fill="#f04e6d" text-anchor="middle" opacity="${op}">${m.hot}</text>`;
+      // month label
+      s += `<text x="${x0}" y="${H - 8}" font-size="13" fill="${active ? "#191b27" : "#6a6f85"}" font-weight="${active ? 700 : 400}" text-anchor="middle">${m.label}</text>`;
+    });
+    svg.innerHTML = s;
+  }
+
+  document.querySelectorAll(".pill[data-period]").forEach(b =>
+    b.addEventListener("click", () => { currentPeriod = b.dataset.period; renderKPI(); }));
+
+  // ---------- funnel ----------
+  function renderFunnel() {
+    const data = currentFunnel === "warm" ? warmFunnel : hotFunnel;
+    const total = data[data.length - 1][1];
+    document.getElementById("funnel").innerHTML = data.map(([name, v], i) => {
+      const color = i === 0 ? "var(--warm)" : i === 1 ? "#7c74f2" : "var(--ok)";
+      return `<div class="funnel-row">
+        <div class="name">${name}</div>
+        <div class="track"><div class="fill" style="width:${v}%;background:${color}"></div></div>
+        <div class="num">${v}%</div>
+      </div>`;
+    }).join("");
+    document.getElementById("funnel-total").textContent =
+      `Из 100 лидов до полной оплаты за 14 дней доходят ${total}. ` +
+      (currentFunnel === "warm"
+        ? "Горячие заявки конвертируют в 6 раз лучше – их нельзя терять на скорости ответа."
+        : "Горячие конвертируют в 6 раз лучше тёплых – вечерний поток горячих критичен.");
+    document.getElementById("fn-warm").setAttribute("aria-pressed", currentFunnel === "warm");
+    document.getElementById("fn-hot").setAttribute("aria-pressed", currentFunnel === "hot");
+  }
+  document.getElementById("fn-warm").addEventListener("click", () => { currentFunnel = "warm"; renderFunnel(); });
+  document.getElementById("fn-hot").addEventListener("click", () => { currentFunnel = "hot"; renderFunnel(); });
+
+  // ---------- load slider ----------
+  const HOURS_NEEDED = 48, HOURS_PER_MGR = 7;
+  const mgr = document.getElementById("mgr");
+  function renderLoad() {
+    const m = Number(mgr.value);
+    const hours = HOURS_NEEDED / m;
+    document.getElementById("mgr-out").textContent = m;
+    document.getElementById("load-note").textContent = `48 ч ÷ ${m} = ${hours.toFixed(1).replace(".", ",")} ч на менеджера в смене (норма ≈ 7 ч)`;
+    const fill = document.getElementById("loadfill");
+    const pct = Math.min(100, (hours / 7) * 100);
+    fill.style.width = pct + "%";
+    const st = document.getElementById("status");
+    if (hours > 7) { st.className = "status bad"; st.textContent = "Дефицит – не успеют, лиды ждут"; fill.style.background = "var(--bad)"; }
+    else if (hours >= 5) { st.className = "status ok"; st.textContent = "Баланс – рабочий ритм"; fill.style.background = "var(--ok)"; }
+    else { st.className = "status warn"; st.textContent = "Резерв – есть свободная ёмкость"; fill.style.background = "var(--warn)"; }
+  }
+  mgr.addEventListener("input", renderLoad);
+
+  // ---------- recommendation ----------
+  document.getElementById("rec-btn").addEventListener("click", () => {
+    document.getElementById("verdict").classList.toggle("open");
+  });
+
+  renderKPI(); renderFunnel(); renderLoad();
+</script>
+</body>
+</html>
